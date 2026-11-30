@@ -6,3 +6,9 @@ graph = "workflow.fabro"
 [run.environment]
 id = "ndaact"
 
+
+# Fabro opens the pull request at the end of the run only when this is set.
+# Draft: a human reviews before merge.
+[run.pull_request]
+enabled = true
+draft = true

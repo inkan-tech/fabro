@@ -5,7 +5,7 @@ https://claude.ai/artifact/YQ4ZrRc9mqiz9RJWQgocz6
 
 ## État en une phrase
 
-Le workflow `Internal dependencies` tourne sur `inkan-runner-amd64` et passe. Un seul point demande le Mac : relire l'alerte Grafana.
+Le workflow `Internal dependencies` tourne sur `inkan-runner-amd64` et passe. L'alerte Grafana est Normal (vérifiée le 2026-12-06). Plus rien n'attend le Mac.
 
 ## Règle d'or avec `gh`
 
@@ -32,23 +32,23 @@ Runs de test : 45631474519 (échec pin, corrigé #7), 45655741738 (échec `long_
 45779403479 (échec E0053, deux copies de sandbox-driver, corrigé #9), 45807357463 (succès 33 s),
 45893162650 (succès 23 s, 2026-11-26).
 
+## Fait le 2026-12-06 (depuis le Mac)
+
+- **Alerte Grafana "GitHub run queued too long"** (règle `eg42mkopjggsgc`) : état Normal, santé `ok`,
+  dernière évaluation 2026-12-06 18:38 UTC. Instance `repo=fabro` en « Normal (NoData) » : aucun run
+  en attente. Lue avec le MCP grafana (compte de service `claude-mcp`). Doc mis à jour : case
+  « Alerte revenue à Normal » cochée, ligne du tableau renseignée.
+- Doc : paragraphe isolé « Run 45631474519 » supprimé.
+
 ## Reste à faire
 
-1. **Alerte Grafana "GitHub run queued too long"** : règle `eg42mkopjggsgc`, stack `inkanlink`
-   (https://inkanlink.grafana.net). Confirmer l'état Normal, puis dans le doc cocher
-   « Alerte revenue à Normal » et mettre à jour la ligne du tableau (« à confirmer »).
-   Sur Linux, `pass-cli` ne voit pas le trousseau noyau depuis le shell de Claude. Sur le Mac,
-   l'agent mode lit le Keychain (service `pass-cli-agent-operations`) : voir le skill `pass-cli`.
-   Jeton : entrée `GRAFANA_CLOUD_SA_TOKEN` du registre `~/.claude/pass-cli-registry.xml`
-   (coffre Operations). Ne jamais afficher le jeton.
-2. **Vrai test de mise à jour** : les deux derniers runs ont sauté l'étape Test (aucun commit amont n'a bougé).
+1. **Vrai test de mise à jour** : les deux derniers runs ont sauté l'étape Test (aucun commit amont n'a bougé).
    Relancer quand un `main` de Petri, Pebble ou twins bouge. Le run complet de 60 min n'est pas prouvé
    sur 1 à 2 CPU.
-3. **Gel lithos-llm** : lever quand Petri `main` renseigne `TokenCounts::long_cache_write`
+2. **Gel lithos-llm** : lever quand Petri `main` renseigne `TokenCounts::long_cache_write`
    (ajouté par lithos-llm `f81e649de`). Les PR ouvertes de Petri ne sont pas vérifiées.
-4. **Gel sandbox-driver** (tag v2, `0a07380`) : lever quand Fabro, Petri et Pebble passent ensemble
+3. **Gel sandbox-driver** (tag v2, `0a07380`) : lever quand Fabro, Petri et Pebble passent ensemble
    à la nouvelle API (PR Fabro #1124, brouillon).
-5. Doc : un paragraphe isolé « Run 45631474519 » traîne sous la liste des résultats. À supprimer.
 
 ## Côté Mac M1
 

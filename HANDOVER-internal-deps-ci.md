@@ -1,11 +1,12 @@
 # Handover : CI "Internal dependencies" (inkan-tech/fabro) pour Mac M1
 
-Date : 2026-12-06. Doc de référence (Claude Docs) : "Fabro : passation CI",
+Date : 2026-12-07. Doc de référence (Claude Docs) : "Fabro : passation CI",
 https://claude.ai/artifact/YQ4ZrRc9mqiz9RJWQgocz6
 
 ## État en une phrase
 
-Le workflow `Internal dependencies` tourne sur `inkan-runner-amd64` et passe. L'alerte Grafana est Normal (vérifiée le 2026-12-06). Plus rien n'attend le Mac.
+Le workflow `Internal dependencies` tourne sur `inkan-runner-amd64` et repasse au vert le 2026-12-07
+(run 47791351242) après la PR #16. Il ne peut toujours pas ouvrir sa PR de mise à jour (403, voir « Reste à faire »).
 
 ## Règle d'or avec `gh`
 
@@ -27,10 +28,12 @@ gh run view <id> -R inkan-tech/fabro
 | #7 | Contrôle du pin sandbox-driver + re-pin après `cargo update` |
 | #8 | lithos-llm retiré de `INTERNAL_CRATES`, figé à `2e3d3b3ff7f72b121263651f3622e38ee34f47e4` |
 | #9 | `Cargo.toml` : 8 deps `sandbox-driver*` en `rev = 0a073809773b0ae007b316973d8c0993ca6a5d21` ; `Cargo.lock` avance Petri, Pebble, twins |
+| #16 | Pin sandbox-driver passé au tag v2.1 (`1da4959f6890a1c80adaef5240d333110d5b89f6`), comme Petri #162 et Pebble #55 ; `Cargo.lock` : Petri `0fe02a28`, Pebble `51fb29e1`, twins `86b4e0e1` |
 
 Runs de test : 45631474519 (échec pin, corrigé #7), 45655741738 (échec `long_cache_write`, corrigé #8),
 45779403479 (échec E0053, deux copies de sandbox-driver, corrigé #9), 45807357463 (succès 33 s),
-45893162650 (succès 23 s, 2026-11-26).
+45893162650 (succès 23 s, 2026-11-26), 47618084854 et 47765615739 (échec pin : Petri et Pebble passés à v2.1, corrigé #16),
+47791351242 (succès, 2026-12-07, étape Test sautée : aucun commit amont n'a bougé).
 
 ## Fait le 2026-12-06 (depuis le Mac)
 
@@ -40,14 +43,26 @@ Runs de test : 45631474519 (échec pin, corrigé #7), 45655741738 (échec `long_
   « Alerte revenue à Normal » cochée, ligne du tableau renseignée.
 - Doc : paragraphe isolé « Run 45631474519 » supprimé.
 
+## Échecs du 2026-12-01 au 2026-12-07
+
+- **2026-12-01 à 2026-12-05 : création de PR refusée.** L'étape Test passe, la branche `bot/internal-deps`
+  est poussée, puis `gh pr create` répond `GitHub Actions is not permitted to create or approve pull requests (HTTP 403)`.
+- **2026-12-06 et 2026-12-07 : pin sandbox-driver.** Petri et Pebble sont passés au tag v2.1 le 2026-12-05 ; le lock avait
+  deux copies. Corrigé par la PR #16. Le message `::error::` n'affiche que le premier rev (il s'arrête au saut de ligne).
+
 ## Reste à faire
 
-1. **Vrai test de mise à jour** : les deux derniers runs ont sauté l'étape Test (aucun commit amont n'a bougé).
+1. **Ouverture de la PR de mise à jour (403)** : le réglage « Allow GitHub Actions to create and approve pull requests »
+   est désactivé pour l'organisation inkan-tech, et l'API refuse de l'activer sur le dépôt
+   (`409 The enterprise does not allow GitHub Actions to create or approve pull requests`). Deux voies :
+   l'activer dans la politique Actions de l'enterprise puis de l'organisation, ou faire ouvrir la PR par un jeton
+   de GitHub App (`actions/create-github-app-token`) au lieu du `GITHUB_TOKEN`.
+2. **Vrai test de mise à jour** : les deux derniers runs ont sauté l'étape Test (aucun commit amont n'a bougé).
    Relancer quand un `main` de Petri, Pebble ou twins bouge. Le run complet de 60 min n'est pas prouvé
    sur 1 à 2 CPU.
-2. **Gel lithos-llm** : lever quand Petri `main` renseigne `TokenCounts::long_cache_write`
+3. **Gel lithos-llm** : lever quand Petri `main` renseigne `TokenCounts::long_cache_write`
    (ajouté par lithos-llm `f81e649de`). Les PR ouvertes de Petri ne sont pas vérifiées.
-3. **Gel sandbox-driver** (tag v2, `0a07380`) : lever quand Fabro, Petri et Pebble passent ensemble
+4. **Gel sandbox-driver** (tag v2.1, `1da4959`) : lever quand Fabro, Petri et Pebble passent ensemble
    à la nouvelle API (PR Fabro #1124, brouillon).
 
 ## Côté Mac M1

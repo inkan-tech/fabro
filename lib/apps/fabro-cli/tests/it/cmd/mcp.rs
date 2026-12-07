@@ -840,33 +840,48 @@ async fn mcp_run_tools_use_default_local_server_without_server_flag() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn mcp_autonomy_gate_refuses_workflow_without_history() {
-    let context = test_context!();
+    // A server of its own: the default local test server is shared, and
+    // other tests leave succeeded runs of the same workflow on it.
+    let mut context = test_context!();
+    let isolated = fabro_test::isolated_storage_dir();
+    let storage_dir = isolated.path().join("storage");
+    let socket_path = isolated.path().join("gate.sock");
+    write_mcp_server_settings(&mut context, &storage_dir, Some(&socket_path));
     let workflow = context.install_fixture("simple.fabro");
     let mut fixture = mcp_stdio_fixture(&context, &[]);
     fixture.env.remove(EnvVars::FABRO_MCP_AUTONOMY_GATE);
     let client = spawn_mcp_client_from_fixture(fixture).await;
 
     let workflow_version_id = register_mcp_workflow(&client, &workflow).await;
-    let error = call_tool_error_text(
-        &client,
-        "fabro_run_create",
-        serde_json::json!({
-            "runs": [{
-                "workflow_version_id": workflow_version_id,
-                "target": { "kind": "none" },
-                "args": {"dry_run": true, "auto_approve": true, "labels": { "source": "mcp-gate-test" }}
-            }]
-        }),
-    )
-    .await;
+    let result = client
+        .call_tool(
+            "fabro_run_create",
+            serde_json::json!({
+                "runs": [{
+                    "workflow_version_id": workflow_version_id,
+                    "target": { "kind": "none" },
+                    "args": {"dry_run": true, "auto_approve": true, "labels": { "source": "mcp-gate-test" }}
+                }]
+            }),
+            Duration::from_secs(30),
+        )
+        .await
+        .expect("tool call should complete");
+    let text = result
+        .content
+        .first()
+        .and_then(|content| serde_json::to_value(content).ok())
+        .and_then(|content| content["text"].as_str().map(ToOwned::to_owned))
+        .expect("tool result should include text");
 
+    assert_eq!(result.is_error, Some(true), "gate should refuse: {text}");
     assert!(
-        error.contains("(simple): not enough history: 0 finished runs, 10 needed"),
-        "unexpected gate text: {error}"
+        text.contains("(simple): not enough history: 0 finished runs, 10 needed"),
+        "unexpected gate text: {text}"
     );
     assert!(
-        error.contains("the run was cancelled and archived"),
-        "unexpected gate text: {error}"
+        text.contains("the run was cancelled and archived"),
+        "unexpected gate text: {text}"
     );
     client
         .shutdown()

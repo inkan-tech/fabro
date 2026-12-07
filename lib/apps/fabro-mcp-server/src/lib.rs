@@ -1,3 +1,4 @@
+mod autonomy_gate;
 mod config;
 mod executable_monitor;
 mod server;

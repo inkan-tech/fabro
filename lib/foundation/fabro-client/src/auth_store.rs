@@ -261,6 +261,9 @@ impl AuthStore {
         &self,
         f: impl FnOnce() -> Result<T, AuthStoreError>,
     ) -> Result<T, AuthStoreError> {
+        // The lock file sits beside the store: a read on a home with no
+        // store directory yet must find no entries, not fail to open it.
+        self.ensure_parent_dir()?;
         let _lock = open_locked_file(self.lock_path(), LockMode::Shared)?;
         f()
     }
@@ -613,6 +616,16 @@ mod tests {
     fn missing_file_returns_empty_results() {
         let temp = tempfile::tempdir().unwrap();
         let store = AuthStore::new(temp.path().join("auth.json"));
+        let target = https_target("https://fabro.example.com");
+
+        assert!(store.get(&target).unwrap().is_none());
+        assert!(store.list().unwrap().is_empty());
+    }
+
+    #[test]
+    fn missing_store_directory_returns_empty_results() {
+        let temp = tempfile::tempdir().unwrap();
+        let store = AuthStore::new(temp.path().join("missing/.fabro/auth.json"));
         let target = https_target("https://fabro.example.com");
 
         assert!(store.get(&target).unwrap().is_none());

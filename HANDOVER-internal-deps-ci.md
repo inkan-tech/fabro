@@ -6,7 +6,8 @@ https://claude.ai/artifact/YQ4ZrRc9mqiz9RJWQgocz6
 ## État en une phrase
 
 Le workflow `Internal dependencies` tourne sur `inkan-runner-amd64` et repasse au vert le 2026-12-07
-(run 47791351242) après la PR #16. Il ne peut toujours pas ouvrir sa PR de mise à jour (403, voir « Reste à faire »).
+(run 47791351242) après la PR #16. Depuis le 2026-12-07, GitHub Actions a le droit d'ouvrir sa PR de mise à jour
+(réglage activé au niveau enterprise, organisation et dépôt) ; pas encore prouvé par un run réel.
 
 ## Règle d'or avec `gh`
 
@@ -50,13 +51,26 @@ Runs de test : 45631474519 (échec pin, corrigé #7), 45655741738 (échec `long_
 - **2026-12-06 et 2026-12-07 : pin sandbox-driver.** Petri et Pebble sont passés au tag v2.1 le 2026-12-05 ; le lock avait
   deux copies. Corrigé par la PR #16. Le message `::error::` n'affiche que le premier rev (il s'arrête au saut de ligne).
 
+## Autorisation GitHub Actions (2026-12-07)
+
+Réglage « Allow GitHub Actions to create and approve pull requests » activé, corrige le 403 :
+
+| Niveau | Moyen | Vérification |
+|--------|-------|--------------|
+| Enterprise INKAN.LINK (`inkan-link`) | navigateur : Settings → Actions → Workflow permissions, case cochée, Save | l'organisation accepte ensuite le réglage |
+| Organisation inkan-tech | `gh api -X PUT orgs/inkan-tech/actions/permissions/workflow` | `can_approve_pull_request_reviews: true` |
+| Dépôt inkan-tech/fabro | `gh api -X PUT repos/inkan-tech/fabro/actions/permissions/workflow` | `can_approve_pull_request_reviews: true` |
+
+- Les permissions par défaut restent en lecture (`default_workflow_permissions: read`). Seul le job
+  « Open the update pull request » demande `pull-requests: write`.
+- Effet de bord : un workflow peut aussi approuver une PR, et le réglage enterprise vaut pour toutes ses organisations.
+- L'API enterprise demande le scope `admin:enterprise` (`gh auth refresh -h github.com -s admin:enterprise`) ; le jeton `gh` actuel ne l'a pas.
+- Run 47798516910 (2026-12-07) : vert, étapes Test et ouverture de PR sautées (aucun commit amont n'a bougé).
+
 ## Reste à faire
 
-1. **Ouverture de la PR de mise à jour (403)** : le réglage « Allow GitHub Actions to create and approve pull requests »
-   est désactivé pour l'organisation inkan-tech, et l'API refuse de l'activer sur le dépôt
-   (`409 The enterprise does not allow GitHub Actions to create or approve pull requests`). Deux voies :
-   l'activer dans la politique Actions de l'enterprise puis de l'organisation, ou faire ouvrir la PR par un jeton
-   de GitHub App (`actions/create-github-app-token`) au lieu du `GITHUB_TOKEN`.
+1. **Prouver l'ouverture de la PR** : au prochain run où Petri, Pebble ou twins bouge, vérifier que
+   l'étape « Open the update pull request » crée la PR `bot/internal-deps`.
 2. **Vrai test de mise à jour** : les deux derniers runs ont sauté l'étape Test (aucun commit amont n'a bougé).
    Relancer quand un `main` de Petri, Pebble ou twins bouge. Le run complet de 60 min n'est pas prouvé
    sur 1 à 2 CPU.

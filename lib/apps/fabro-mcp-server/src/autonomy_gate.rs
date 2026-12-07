@@ -19,10 +19,14 @@
 //! created unstarted, checked, and then started, or cancelled and archived.
 //! The gate applies to the MCP tool only; the CLI, the web UI and native
 //! workers create runs without it.
+//!
+//! The gate is on by default. Setting [`GATE_ENV_VAR`] to `off` in the
+//! environment of `fabro mcp` turns it off; any other value keeps it on.
 
 use std::sync::Arc;
 
 use anyhow::Context as _;
+use fabro_static::EnvVars;
 use fabro_tool::{self as run_tools, FabroToolBackend, ToolError, ToolResult};
 use fabro_types::{
     FailureReason, Run, RunGraph, RunId, RunProjection, RunStatus, StageHandler, SuccessReason,
@@ -34,6 +38,24 @@ use serde::Serialize;
 pub(crate) const MIN_FINISHED_RUNS: usize = 10;
 /// The least share of finished runs, in percent, that must have succeeded.
 pub(crate) const MIN_SUCCESS_PERCENT: usize = 90;
+
+/// The environment variable that turns the gate off when set to `off`.
+pub(crate) const GATE_ENV_VAR: &str = EnvVars::FABRO_MCP_AUTONOMY_GATE;
+
+/// Whether the gate applies, read from [`GATE_ENV_VAR`].
+#[expect(
+    clippy::disallowed_methods,
+    reason = "The MCP server reads the documented FABRO_MCP_AUTONOMY_GATE process-env control."
+)]
+pub(crate) fn enabled() -> bool {
+    enabled_from(std::env::var(GATE_ENV_VAR).ok().as_deref())
+}
+
+/// The gate is off only for the value `off` (any case); unset, empty or any
+/// other value keeps it on (fail closed).
+fn enabled_from(value: Option<&str>) -> bool {
+    !value.is_some_and(|value| value.trim().eq_ignore_ascii_case("off"))
+}
 
 /// What the gate measured for one workflow.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, JsonSchema)]
@@ -424,6 +446,16 @@ mod tests {
             ("check", StageHandler::Command),
             ("exit", StageHandler::Exit),
         ])
+    }
+
+    #[test]
+    fn gate_is_off_only_for_the_value_off() {
+        assert!(enabled_from(None));
+        assert!(enabled_from(Some("")));
+        assert!(enabled_from(Some("on")));
+        assert!(enabled_from(Some("false")));
+        assert!(!enabled_from(Some("off")));
+        assert!(!enabled_from(Some(" OFF ")));
     }
 
     #[test]

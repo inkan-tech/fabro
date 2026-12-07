@@ -16,6 +16,7 @@ workspace = true
 anyhow.workspace = true
 fabro-client = { path = "../../foundation/fabro-client" }
 fabro-manifest = { path = "../../components/fabro-manifest" }
+fabro-static.workspace = true
 fabro-tool = { path = "../../components/fabro-tool" }
 fabro-types = { path = "../../foundation/fabro-types" }
 fabro-util = { path = "../../foundation/fabro-util" }

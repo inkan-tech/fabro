@@ -21,6 +21,9 @@ impl EnvVars {
     pub const FABRO_JSON: &'static str = "FABRO_JSON";
     pub const FABRO_LOG: &'static str = "FABRO_LOG";
     pub const FABRO_LOG_DESTINATION: &'static str = "FABRO_LOG_DESTINATION";
+    /// Set to `off` to turn off the autonomy gate of the MCP
+    /// `fabro_run_create` tool; any other value keeps it on.
+    pub const FABRO_MCP_AUTONOMY_GATE: &'static str = "FABRO_MCP_AUTONOMY_GATE";
     pub const FABRO_NO_UPGRADE_CHECK: &'static str = "FABRO_NO_UPGRADE_CHECK";
     pub const FABRO_PUSH_CRED_REFRESH_AHEAD: &'static str = "FABRO_PUSH_CRED_REFRESH_AHEAD";
     pub const FABRO_PUSH_CRED_REFRESH_INTERVAL_SECONDS: &'static str =
@@ -224,6 +227,7 @@ mod tests {
             EnvVars::FABRO_JSON,
             EnvVars::FABRO_LOG,
             EnvVars::FABRO_LOG_DESTINATION,
+            EnvVars::FABRO_MCP_AUTONOMY_GATE,
             EnvVars::FABRO_NO_UPGRADE_CHECK,
             EnvVars::FABRO_PUSH_CRED_REFRESH_AHEAD,
             EnvVars::FABRO_PUSH_CRED_REFRESH_INTERVAL_SECONDS,

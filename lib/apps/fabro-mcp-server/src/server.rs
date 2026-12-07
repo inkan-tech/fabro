@@ -17,7 +17,7 @@ use tokio::time;
 use tracing::warn;
 
 use crate::executable_monitor::ExecutableMonitor;
-use crate::{FabroMcpServerSettings, SERVER_NAME};
+use crate::{FabroMcpServerSettings, SERVER_NAME, autonomy_gate};
 
 #[derive(Clone)]
 pub(crate) struct FabroMcpServer {
@@ -72,7 +72,11 @@ impl ServerHandler for FabroMcpServer {
     fn get_info(&self) -> ServerInfo {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new(SERVER_NAME, FABRO_VERSION).with_title("Fabro"))
-            .with_instructions("Use these tools to register workflow versions and create, inspect, control, wait for, and read events from Fabro workflow runs.")
+            .with_instructions(if autonomy_gate::enabled() {
+                "Use these tools to register workflow versions and create, inspect, control, wait for, and read events from Fabro workflow runs. fabro_run_create only starts runs Fabro expects to finish with no human: the workflow must have no human stage, and at least 90% of its last 10 or more finished runs must have succeeded. Refused runs are cancelled and archived, and the result says why."
+            } else {
+                "Use these tools to register workflow versions and create, inspect, control, wait for, and read events from Fabro workflow runs."
+            })
     }
 }
 
@@ -124,8 +128,25 @@ impl FabroMcpServer {
             Ok(backend) => backend,
             Err(err) => return Ok(error_result(&err)),
         };
-        match run_tools::create_runs(backend, params).await {
-            Ok(result) => success_result(&result, run_tools::create_runs_text(&result)),
+        if !autonomy_gate::enabled() {
+            warn!(
+                env_var = autonomy_gate::GATE_ENV_VAR,
+                "MCP autonomy gate is off; creating runs without it"
+            );
+            return match run_tools::create_runs(backend, params).await {
+                Ok(result) => success_result(&result, run_tools::create_runs_text(&result)),
+                Err(err) => Ok(error_result(&err)),
+            };
+        }
+        match autonomy_gate::create_gated_runs(backend, params).await {
+            Ok(result) => {
+                let text = autonomy_gate::gated_runs_text(&result);
+                let mut response = success_result(&result, text)?;
+                if result.any_refused() {
+                    response.is_error = Some(true);
+                }
+                Ok(response)
+            }
             Err(err) => Ok(error_result(&err)),
         }
     }

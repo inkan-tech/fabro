@@ -139,6 +139,22 @@ failure. If creation succeeded before a start, summary lookup, or later item
 failed, the error includes the already-created run IDs. Inspect those runs before
 retrying to avoid creating duplicates.
 
+### Autonomy gate
+
+`fabro mcp` starts only the runs Fabro expects to finish with no human. Each run
+is created unstarted, then checked:
+
+1. The admitted workflow graph has no `human` stage.
+2. The same workflow (slug, else graph name) has at least 10 finished runs, and
+   at least 90% of them succeeded as `completed`. Partial success, failed and
+   dead runs count as failures; runs failed as `cancelled` are left out.
+
+A run that passes is started (unless `start: false`). A run that fails either
+check is cancelled and archived, and the result is an error that gives the
+reason. A workflow without that history is refused. The gate applies to the MCP
+tool only: the CLI, the web UI and workflow agents create runs without it. Set
+`FABRO_MCP_AUTONOMY_GATE=off` in the environment of `fabro mcp` to turn it off.
+
 Run summaries returned by the MCP server include parent metadata. Use `parent_id` on `fabro_run_create` to create a child run, `parent_id` on `fabro_run_search` to list direct children, and the `link_parent` or `unlink_parent` actions on `fabro_run_interact` to change an existing run's parent. See [Child Runs](/execution/child-runs) for the orchestration model.
 
 Pending runs can be approved or denied through `fabro_run_interact`:

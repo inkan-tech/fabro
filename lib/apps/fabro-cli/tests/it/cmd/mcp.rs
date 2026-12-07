@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use fabro_client::{AuthEntry, AuthStore, DevTokenEntry, OAuthEntry, StoredSubject};
+use fabro_static::EnvVars;
 use fabro_test::{fabro_json_snapshot, fabro_snapshot, test_context};
 use fabro_types::settings::run::{McpServerSettings, McpTransport};
 use fabro_types::{RunGraph, RunId, WorkflowSettings, test_support};
@@ -830,6 +831,57 @@ async fn mcp_run_tools_use_default_local_server_without_server_flag() {
     assert_eq!(
         search["runs"][0]["labels"]["source"],
         "mcp-default-server-test"
+    );
+    client
+        .shutdown()
+        .await
+        .expect("MCP client should shut down");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn mcp_autonomy_gate_refuses_workflow_without_history() {
+    // A server of its own: the default local test server is shared, and
+    // other tests leave succeeded runs of the same workflow on it.
+    let mut context = test_context!();
+    let isolated = fabro_test::isolated_storage_dir();
+    let storage_dir = isolated.path().join("storage");
+    let socket_path = isolated.path().join("gate.sock");
+    write_mcp_server_settings(&mut context, &storage_dir, Some(&socket_path));
+    let workflow = context.install_fixture("simple.fabro");
+    let mut fixture = mcp_stdio_fixture(&context, &[]);
+    fixture.env.remove(EnvVars::FABRO_MCP_AUTONOMY_GATE);
+    let client = spawn_mcp_client_from_fixture(fixture).await;
+
+    let workflow_version_id = register_mcp_workflow(&client, &workflow).await;
+    let result = client
+        .call_tool(
+            "fabro_run_create",
+            serde_json::json!({
+                "runs": [{
+                    "workflow_version_id": workflow_version_id,
+                    "target": { "kind": "none" },
+                    "args": {"dry_run": true, "auto_approve": true, "labels": { "source": "mcp-gate-test" }}
+                }]
+            }),
+            Duration::from_secs(30),
+        )
+        .await
+        .expect("tool call should complete");
+    let text = result
+        .content
+        .first()
+        .and_then(|content| serde_json::to_value(content).ok())
+        .and_then(|content| content["text"].as_str().map(ToOwned::to_owned))
+        .expect("tool result should include text");
+
+    assert_eq!(result.is_error, Some(true), "gate should refuse: {text}");
+    assert!(
+        text.contains("(simple): not enough history: 0 finished runs, 10 needed"),
+        "unexpected gate text: {text}"
+    );
+    assert!(
+        text.contains("the run was cancelled and archived"),
+        "unexpected gate text: {text}"
     );
     client
         .shutdown()
@@ -2572,6 +2624,12 @@ fn mcp_stdio_fixture(context: &fabro_test::TestContext, extra_args: &[&str]) -> 
     env.insert(
         "FABRO_HOME".to_string(),
         context.home_dir.join(".fabro").display().to_string(),
+    );
+    // These tests exercise the run tools on fresh servers, where no workflow
+    // has the history the autonomy gate needs. The gate has its own test.
+    env.insert(
+        EnvVars::FABRO_MCP_AUTONOMY_GATE.to_string(),
+        "off".to_string(),
     );
 
     McpStdioFixture {

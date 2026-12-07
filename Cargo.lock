@@ -2452,8 +2452,12 @@ name = "fabro-mcp-server"
 version = "0.423.0-nightly.0"
 dependencies = [
  "anyhow",
+ "async-trait",
+ "chrono",
+ "fabro-api",
  "fabro-client",
  "fabro-manifest",
+ "fabro-static",
  "fabro-tool",
  "fabro-types",
  "fabro-util",

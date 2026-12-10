@@ -1,0 +1,4 @@
+cargo 1.97.1 (c980f4866 2026-06-30)
+1.4.5
+gh version 2.106.0 (2026-11-25)
+https://github.com/cli/cli/releases/tag/v2.106.0

@@ -59,16 +59,25 @@ jobs:
       # Lift the pin once all three are ported to the new API and switch
       # together: add sandbox-driver back here and delete the pin check.
       #
-      # lithos-llm is held back too: its f81e649 (2026-11-21) adds
-      # TokenCounts::long_cache_write, and Petri's petri-attractor-steps
-      # (main 7123f72) still builds TokenCounts without it, so updating it
-      # breaks the Test step with E0063. It stays out of INTERNAL_CRATES and
-      # the update step puts it back on its locked commit. Add it back to
-      # INTERNAL_CRATES and delete that step once Petri sets the field.
+      # lithos-llm is held back too: its a18cfeb (2026-12-11) adds the field
+      # accepts_bearer to AuthScheme::Header, and Pebble's pebble-cli-core
+      # (main 03a33a2) still matches that variant without it, so updating it
+      # breaks the Test step with E0027. It stays out of INTERNAL_CRATES and
+      # the update step puts it back on its locked commit (21ddd26, which has
+      # long_cache_write). Add it back to INTERNAL_CRATES and delete that step
+      # once Pebble handles accepts_bearer.
+      #
+      # Petri is held back too: its 8e32c18 (2026-12-11, "Record streamed agent
+      # output a block at a time") makes the fabro-petri stall test
+      # streaming_model_activity_in_child_branches_refreshes_the_budget fail: the
+      # run is cancelled after the 1000 ms stall timeout. The lock holds Petri at
+      # db6d8c5, the merge of its long_cache_write fix. Add petri-runtime back to
+      # INTERNAL_CRATES and delete the Petri re-pin once that test passes on
+      # Petri main.
       - name: Update internal dependencies
         id: update
         env:
-          INTERNAL_CRATES: pebble-agent petri-runtime twin-openai daytona-sdk
+          INTERNAL_CRATES: pebble-agent twin-openai daytona-sdk
           SANDBOX_DRIVER_PIN: 1da4959f6890a1c80adaef5240d333110d5b89f6 # tag v2.1
         run: |
           set -euo pipefail
@@ -96,6 +105,11 @@ jobs:
           PY
             cargo update -p "$spec" --precise "$SANDBOX_DRIVER_PIN" 2>&1 | tee -a "$RUNNER_TEMP/cargo-update.log"
           done
+
+          # Petri is held at the commit the lock had before this run. Pin it
+          # first: moving Petri can move lithos-llm.
+          held="$(grep -o 'lithoscomputer/petri.git?branch=main#[0-9a-f]*' "$RUNNER_TEMP/Cargo.lock.before" | sed 's/.*#//' | sort -u)"
+          cargo update -p "git+https://github.com/lithoscomputer/petri.git?branch=main#petri-runtime@0.1.0" --precise "$held" 2>&1 | tee -a "$RUNNER_TEMP/cargo-update.log"
 
           # lithos-llm is held at the commit the lock had before this run.
           # Updating Petri or Pebble moves it anyway.

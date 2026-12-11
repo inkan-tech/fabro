@@ -143,11 +143,12 @@ mod tests {
 
     fn tokens() -> TokenCounts {
         TokenCounts {
-            input:       100,
-            output:      20,
-            reasoning:   5,
-            cache_read:  7,
-            cache_write: 3,
+            input:            100,
+            output:           20,
+            reasoning:        5,
+            cache_read:       7,
+            cache_write:      3,
+            long_cache_write: 0,
         }
     }
 

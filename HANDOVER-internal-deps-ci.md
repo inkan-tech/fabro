@@ -59,7 +59,7 @@ re-figés dans `internal-deps.yml` (Petri d'abord : le bouger déplace lithos-ll
 | Petri | `db6d8c5` (merge de la PR #156, a `long_cache_write`) | `8e32c18` (flux d'agent écrit par blocs) : le test `fabro-petri stall` `streaming_model_activity_in_child_branches_refreshes_the_budget` annule le run après 1000 ms ; avec `db6d8c5`, les 12 tests `stall` passent | ce test passe sur Petri `main` |
 
 Pour lever un gel : remettre la crate dans `INTERNAL_CRATES`, supprimer son re-pin dans le workflow, puis
-`cargo update -p <crate>` et `cargo check --workspace --all-targets --locked`. Aucun ticket n'est ouvert chez Petri.
+`cargo update -p <crate>` et `cargo check --workspace --all-targets --locked`. Ticket Petri ouvert : https://github.com/lithoscomputer/petri/issues/165 (régression `8e32c18`, test `stall`).
 
 ## Échecs du 2026-12-01 au 2026-12-07
 

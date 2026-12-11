@@ -3793,7 +3793,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.61.2",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -4307,7 +4307,7 @@ checksum = "6373607a59f0be73a39b6fe456b8192fcc3585f602af20751600e974dd455e77"
 [[package]]
 name = "lithos-llm"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/lithos-llm?branch=main#2e3d3b3ff7f72b121263651f3622e38ee34f47e4"
+source = "git+https://github.com/lithoscomputer/lithos-llm?branch=main#7a117d2354a3d25b0fc0046fc4a6c44ef1437727"
 dependencies = [
  "async-trait",
  "aws-config",
@@ -5097,7 +5097,7 @@ checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 [[package]]
 name = "pebble-agent"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/pebble?branch=main#51fb29e19953b4b48e7b5a42293521e0ebb7c19f"
+source = "git+https://github.com/lithoscomputer/pebble?branch=main#03a33a2b3d1c5aaa10b553e71f95af0c131f36e1"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -5114,7 +5114,7 @@ dependencies = [
 [[package]]
 name = "pebble-cli-core"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/pebble?branch=main#51fb29e19953b4b48e7b5a42293521e0ebb7c19f"
+source = "git+https://github.com/lithoscomputer/pebble?branch=main#03a33a2b3d1c5aaa10b553e71f95af0c131f36e1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5143,7 +5143,7 @@ dependencies = [
 [[package]]
 name = "pebble-coding-agent"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/pebble?branch=main#51fb29e19953b4b48e7b5a42293521e0ebb7c19f"
+source = "git+https://github.com/lithoscomputer/pebble?branch=main#03a33a2b3d1c5aaa10b553e71f95af0c131f36e1"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -5185,7 +5185,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 [[package]]
 name = "petri-attractor-steps"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "globset",
@@ -5216,7 +5216,7 @@ dependencies = [
 [[package]]
 name = "petri-driver"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "getrandom 0.3.4",
@@ -5236,7 +5236,7 @@ dependencies = [
 [[package]]
 name = "petri-engine"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "petri-ir",
  "serde",
@@ -5248,7 +5248,7 @@ dependencies = [
 [[package]]
 name = "petri-execution"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "petri-driver",
@@ -5272,7 +5272,7 @@ dependencies = [
 [[package]]
 name = "petri-executor"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "libc",
@@ -5287,7 +5287,7 @@ dependencies = [
 [[package]]
 name = "petri-executor-sandbox"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "petri-executor",
@@ -5309,7 +5309,7 @@ dependencies = [
 [[package]]
 name = "petri-frontend"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "marked-yaml",
  "petri-ir",
@@ -5323,7 +5323,7 @@ dependencies = [
 [[package]]
 name = "petri-frontend-attractor"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "minijinja",
  "petri-frontend",
@@ -5340,7 +5340,7 @@ dependencies = [
 [[package]]
 name = "petri-frontend-fabro"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "petri-frontend",
  "petri-frontend-attractor",
@@ -5355,7 +5355,7 @@ dependencies = [
 [[package]]
 name = "petri-frontend-native"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "petri-frontend",
  "petri-ir",
@@ -5366,7 +5366,7 @@ dependencies = [
 [[package]]
 name = "petri-ir"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "regex",
  "serde",
@@ -5379,7 +5379,7 @@ dependencies = [
 [[package]]
 name = "petri-runtime"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "petri-driver",
@@ -5400,7 +5400,7 @@ dependencies = [
 [[package]]
 name = "petri-steps"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "petri-executor",
@@ -5416,7 +5416,7 @@ dependencies = [
 [[package]]
 name = "petri-store"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "getrandom 0.3.4",
@@ -5431,7 +5431,7 @@ dependencies = [
 [[package]]
 name = "petri-testkit"
 version = "0.1.0"
-source = "git+https://github.com/lithoscomputer/petri.git?branch=main#0fe02a284cb6d5887cc21916814f35633c0d4d01"
+source = "git+https://github.com/lithoscomputer/petri.git?branch=main#f7e831a8da67318b282061d1b7cbfff5457181d1"
 dependencies = [
  "async-trait",
  "petri-driver",

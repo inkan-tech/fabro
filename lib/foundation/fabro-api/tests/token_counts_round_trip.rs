@@ -12,11 +12,12 @@ fn token_counts_reuses_canonical_type() {
 #[test]
 fn token_counts_json_matches_openapi_shape() {
     let tokens = TokenCounts {
-        input:       10,
-        output:      20,
-        reasoning:   3,
-        cache_read:  4,
-        cache_write: 5,
+        input:            10,
+        output:           20,
+        reasoning:        3,
+        cache_read:       4,
+        cache_write:      5,
+        long_cache_write: 0,
     };
 
     let json = serde_json::to_value(tokens).unwrap();
